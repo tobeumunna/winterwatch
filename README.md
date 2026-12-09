@@ -10,4 +10,4 @@ Live: https://tobeumunna.github.io/winterwatch/
 
 Data: BDAIB Winter Watch pack (`tonight.csv`, `routes.csv`, `plan.md`, `history.csv`). Forecast: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
-Header photo: "Gritter lorry, Omagh" by Kenneth Allen, [Geograph / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gritter_lorry,_Omagh_-_geograph.org.uk_-_6752879.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+Header illustration: an original abstract winter scene (inline SVG): layered hills, ground-temperature contours with the 0 °C line picked out, and a dashed gritting route.
