@@ -10,4 +10,4 @@ Live: https://tobeumunna.github.io/winterwatch/
 
 Data: BDAIB Winter Watch pack (`tonight.csv`, `routes.csv`, `plan.md`, `history.csv`). Forecast: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
-Header illustration: an original abstract winter dawn (inline SVG): layered frosted hills, ground-temperature contours with the 0 °C line picked out, and a dashed gritting route.
+Header illustration: an original winter scene drawn as inline SVG: snow-capped peaks, snow-laden pines, a frozen lake, ice crystals and still snowfall, with the 0 °C ground-temperature line and a dashed gritting route.
