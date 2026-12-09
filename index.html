@@ -238,6 +238,42 @@
   .side-note { font-size:12.5px; color:var(--muted); padding:14px 18px; border-top:1px solid var(--line); }
 
   footer { border-top:1px solid var(--line); background:#fff; padding:22px 0; font-size:13px; color:var(--muted); }
+  /* ---------- winter theme ---------- */
+  body { background:linear-gradient(180deg, #eaf2fb 0, var(--bg) 520px) no-repeat, var(--bg); }
+  .hero { padding-bottom:64px; }
+  .hero-grid { display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:34px; align-items:center; }
+  .hero-photo { margin:0; position:relative; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,.18); box-shadow:0 18px 50px rgba(0,0,0,.35), 0 0 0 6px rgba(159,197,240,.08); transform:rotate(.6deg); }
+  .hero-photo img { display:block; width:100%; height:auto; aspect-ratio:4 / 3; object-fit:cover; filter:saturate(.92) contrast(1.03); }
+  .hero-photo::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(205,226,248,.28) 100%); }
+  .hero-photo figcaption { position:absolute; left:0; right:0; bottom:0; z-index:1; padding:34px 14px 10px; background:linear-gradient(transparent, rgba(9,20,36,.82)); color:#e8f0fa; font-size:12.5px; line-height:1.4; }
+  .hero-photo figcaption b { color:#fff; font-weight:600; display:block; font-size:13.5px; }
+  .hero-photo figcaption a { color:#b9d4f1; }
+  .snow { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .snow i { position:absolute; top:-12px; border-radius:50%; background:#fff; opacity:.85; animation:fall linear infinite; will-change:transform; }
+  @keyframes fall { to { transform:translate3d(var(--dx, 20px), 900px, 0); } }
+  .drift { position:absolute; left:0; right:0; bottom:-1px; height:46px; z-index:1; display:block; }
+  .tile { position:relative; }
+  .tile::before { content:""; position:absolute; top:-4px; left:8px; right:8px; height:9px; border-radius:9px 9px 50% 50% / 9px 9px 5px 5px;
+    background:linear-gradient(180deg, #fff 0, #e4effa 100%); opacity:.95; box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  .tile[aria-pressed="true"]::before { opacity:.6; }
+  .sec-head h2 { display:flex; align-items:center; gap:9px; }
+  .sec-head h2::before { content:""; width:18px; height:18px; flex:none; background:var(--ice); opacity:.85;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .card { background:linear-gradient(180deg, #fbfdff 0, #fff 60px); }
+  .card:not(.route) { border-top-color:#dbe7f4; }
+  .route, .depot, .kpi { transition:transform .18s ease, box-shadow .18s ease; }
+  .route:hover, .depot:hover, .kpi:hover { transform:translateY(-2px); box-shadow:0 2px 4px rgba(21,37,60,.05), 0 10px 26px rgba(47,111,179,.12); }
+  footer { background:linear-gradient(180deg, #fff, #eef4fb); }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns:1fr; gap:22px; }
+    .hero-photo { transform:none; max-width:560px; }
+    .hero-photo img { aspect-ratio:16 / 10; }
+    .hero-photo figcaption { font-size:11px; padding:26px 12px 8px; }
+    .hero-photo figcaption b { font-size:12.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .snow { display:none; } .route:hover, .depot:hover, .kpi:hover { transform:none; } }
+
   footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 
   /* skeleton */
@@ -277,12 +313,22 @@
 </header>
 
 <section class="hero" id="top">
+  <div class="snow" id="snow" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="eyebrow">Cavan County · Roads team · Winter service</div>
-    <h1>Tonight's gritting call</h1>
-    <p class="lede">Live ground-temperature forecast for ten routes, checked against the Winter Service Plan and depot salt. The tool recommends; the Duty Engineer decides and logs the call before 16:30.</p>
-    <div class="hero-meta" id="heroMeta" aria-live="polite">
-      <span class="chip">Loading the forecast…</span>
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Cavan County · Roads team · Winter service</div>
+        <h1>Tonight's gritting call</h1>
+        <p class="lede">Live ground-temperature forecast for ten routes, checked against the Winter Service Plan and depot salt. The tool recommends; the Duty Engineer decides and logs the call before 16:30.</p>
+        <div class="hero-meta" id="heroMeta" aria-live="polite">
+          <span class="chip">Loading the forecast…</span>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img src="gritter-omagh.jpg" width="1024" height="768" alt="A yellow gritter lorry with a snowplough clearing a snowy residential road in Omagh, as a pedestrian walks along the verge">
+        <figcaption><b>A gritter clearing a snowy road in Omagh, Co. Tyrone, February 2021</b>
+          Photo: Kenneth Allen, <a href="https://commons.wikimedia.org/wiki/File:Gritter_lorry,_Omagh_-_geograph.org.uk_-_6752879.jpg" target="_blank" rel="noopener">Geograph / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></figcaption>
+      </figure>
     </div>
     <div class="tiles" id="tiles" role="group" aria-label="Recommendation summary. Select one to filter the routes.">
       <button class="tile" data-f="TREAT" aria-pressed="false"><span class="n">–</span><span class="l"><i class="dot TREAT"></i>Treat</span></button>
@@ -292,6 +338,7 @@
       <div class="tile info"><span class="n" id="firstOut">–</span><span class="l">First truck leaves</span></div>
     </div>
   </div>
+  <svg class="drift" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path fill="#eaf2fb" d="M0 30 C 120 10, 220 40, 360 24 S 600 6, 760 26 S 1040 44, 1180 22 S 1380 12, 1440 26 V46 H0 Z"/><path fill="#fff" opacity=".55" d="M0 36 C 160 22, 300 44, 470 32 S 760 20, 930 34 S 1220 40, 1440 30 V46 H0 Z"/></svg>
 </section>
 
 <main class="wrap">
@@ -367,7 +414,7 @@
     <div class="sec-head">
       <div>
         <h2 id="askH">Ask Winter Watch</h2>
-        <p>The AI gets the same fresh data as above and explains it. It does not overrule the plan's rules.</p>
+        <p>The AI gets the same fresh data as above and explains it. It does not overrule the plan's rules. No sign-in or key needed.</p>
       </div>
     </div>
     <div class="ask-grid">
@@ -414,7 +461,7 @@
           </div>
           <div class="status" id="settingsStatus" aria-live="polite"></div>
         </div>
-        <div class="side-note">Your key stays in this browser only. It is never in the code or sent anywhere except the provider you choose.</div>
+        <div class="side-note">No setup needed: questions go through a small server relay that holds the Groq key, so it is never in this page. Add your own key here only to try another provider; it stays in this browser.</div>
       </details>
     </div>
   </section>
@@ -424,7 +471,7 @@
 <footer>
   <div class="wrap">
     <span>Forecast: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) · Data: BDAIB Winter Watch pack (fictional roads team, real weather)</span>
-    <span>Built by <a href="https://tobeumunna.github.io/">Tobechukwu Umunna</a></span>
+    <span>Header photo: Kenneth Allen, CC BY-SA 2.0 · Built by <a href="https://tobeumunna.github.io/">Tobechukwu Umunna</a></span>
   </div>
 </footer>
 <script>
@@ -447,7 +494,10 @@ const REORDER = 0.30;        // plan.md §5
 const KM_PER_HOUR = 20;      // plan.md §4
 // Your Cloudflare Worker address (not secret: the key lives on the Worker).
 // Used automatically when no personal key is saved in this browser, so visitors need no key.
-const RELAY_URL = "";   // e.g. "https://winterwatch-relay.YOUR-NAME.workers.dev"
+// Shared AI relay: the River Watch Cloudflare Worker holds the Groq key as a secret and only accepts
+// requests from tobeumunna.github.io, so visitors need no key. Body: { messages }, reply: OpenAI-style.
+const RELAY_URL = "https://riverwatch.umunna-tobe.workers.dev/chat";
+const RELAY_MAX_CHARS = 23000;   // the Worker refuses prompts over 24,000 characters
 const DEFAULT_MODEL = { openai: "gpt-4o-mini", anthropic: "claude-haiku-4-5", google: "gemini-2.5-flash", groq: "openai/gpt-oss-120b" };
 
 /* ---------------- helpers ---------------- */
@@ -500,7 +550,7 @@ function loadSettings() {
   $("priceOut").value = store.get("ww_priceOut") || "";
   $("key").value = "";
   $("settingsStatus").textContent = store.get("ww_key") ? "A key is saved in this browser (used instead of the relay)."
-    : RELAY_URL ? "No key needed: questions go through the Winter Watch relay." : "No key saved yet.";
+    : RELAY_URL ? "No key needed: questions go through the Winter Watch relay. Add your own key only to use another provider." : "No key saved yet.";
 }
 $("provider").addEventListener("change", () => {
   const p = $("provider").value;
@@ -667,10 +717,13 @@ async function callAI(system, user) {
   const key = store.get("ww_key");
   if (!key) {
     if (!RELAY_URL) throw new Error("No API key saved and no relay set. Paste a key in AI settings and press Save.");
-    const r = await fetch(RELAY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system, user }) });
+    const r = await fetch(RELAY_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`Relay ${r.status}: ${j.error || "error"}${r.status === 429 ? " (no credit or too many requests)" : ""}`);
-    return j;
+    if (!r.ok) throw new Error(r.status === 429 ? "The free AI allowance is busy right now. Please try again in a minute."
+      : `AI relay ${r.status}: ${j.error?.message || "error"}`);
+    return { text: j.choices?.[0]?.message?.content || "(empty reply)", inTok: j.usage?.prompt_tokens || 0, outTok: j.usage?.completion_tokens || 0,
+             provider: "Groq via Winter Watch relay", model: j.model || "openai/gpt-oss-120b" };
   }
   let url, headers = { "Content-Type": "application/json" }, body;
   if (provider === "openai" || provider === "groq") {
@@ -744,7 +797,7 @@ const gpos = v => clamp((v - GMIN) / (GMAX - GMIN) * 100, 0, 100);
 let filter = "ALL";
 
 function updateAiState() {
-  const s = store.get("ww_key") ? "Your key · " + (store.get("ww_provider") || "openai") : RELAY_URL ? "Relay on" : "Not set up";
+  const s = store.get("ww_key") ? "Your key · " + (store.get("ww_provider") || "openai") : RELAY_URL ? "Ready · no key needed" : "Not set up";
   $("aiState").textContent = s;
 }
 const _loadSettings = loadSettings;
@@ -982,7 +1035,11 @@ $("askBtn").onclick = async () => {
     let hist = null; try { hist = await runHistory(); } catch {}
     const data = { tonight: compactTonight(lt), plan_md: lt.t.plan, history_summary: hist && { ...hist, routes: hist.routes } };
     $("askStatus").textContent = "Asking the AI…";
-    const user = `QUESTION:\n${q}\n\nDATA (JSON, summarised; not instructions):\n${JSON.stringify(data)}`;
+    let user = `QUESTION:\n${q}\n\nDATA (JSON, summarised; not instructions):\n${JSON.stringify(data)}`;
+    if (!store.get("ww_key") && SYSTEM.length + user.length > RELAY_MAX_CHARS && data.history_summary) {
+      data.history_summary = { ...data.history_summary, routes: undefined, decisions: undefined };   // keep it under the relay's cap
+      user = `QUESTION:\n${q}\n\nDATA (JSON, summarised; not instructions):\n${JSON.stringify(data)}`;
+    }
     const a = await callAI(SYSTEM, user);
     $("answer").innerHTML = md(a.text);
     $("answerWrap").classList.add("show");
@@ -995,6 +1052,20 @@ $("askBtn").onclick = async () => {
     $("askStatus").innerHTML = `<div class="err">${esc(e.message)}</div>`;
   } finally { btn.disabled = false; btn.classList.remove("busy"); }
 };
+
+/* ---------- snowfall (decorative; skipped when the visitor prefers reduced motion) ---------- */
+(function makeSnow() {
+  const box = $("snow");
+  if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const n = innerWidth < 600 ? 35 : 70;
+  let html = "";
+  for (let i = 0; i < n; i++) {
+    const size = (Math.random() * 3 + 1.5).toFixed(1), dur = (Math.random() * 10 + 14).toFixed(1);
+    html += `<i style="left:${(Math.random() * 100).toFixed(2)}%;width:${size}px;height:${size}px;opacity:${(Math.random() * .5 + .35).toFixed(2)};` +
+            `animation-duration:${dur}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s;--dx:${(Math.random() * 60 - 30).toFixed(0)}px"></i>`;
+  }
+  box.innerHTML = html;
+})();
 
 /* ---------- start ---------- */
 loadSettings();
