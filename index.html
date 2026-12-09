@@ -4,110 +4,429 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Winter Watch · Cavan roads decision support</title>
+<meta name="description" content="Overnight gritting decision support for the Cavan roads team: live ground-temperature forecast, plan rules, depot salt and five winters of history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#1b2430; --muted:#5b6675; --line:#d9dee5; --bg:#f6f8fa; --card:#fff;
-          --treat:#b42318; --no:#2f6f3e; --hold:#9a6700; --flag:#6941c6; --accent:#1f5fbf; }
+  :root {
+    --ink:#15253c; --text:#3b4a5e; --muted:#5e6b7d; --line:#e4e8ee; --panel:#f3f5f8; --bg:#f7f9fc; --card:#fff;
+    --ice:#2f6fb3; --ice-d:#1d4f86; --ice-soft:#e8f1fb; --night:#0e1f36; --night2:#173257;
+    --treat:#b42318; --treat-bg:#fdeceb; --no:#2f6f3e; --no-bg:#e9f5ec; --hold:#8a5a00; --hold-bg:#fff4dc; --flag:#6941c6; --flag-bg:#f2edfd;
+    --radius:14px; --shadow:0 1px 2px rgba(21,37,60,.05), 0 4px 16px rgba(21,37,60,.06);
+    --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:#0f2742; color:#fff; padding:18px 20px; }
-  header h1 { margin:0; font-size:22px; } header p { margin:4px 0 0; opacity:.8; font-size:13px; }
-  main { max-width:1100px; margin:0 auto; padding:16px; display:grid; gap:16px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
-  h2 { margin:0 0 10px; font-size:17px; }
-  label { font-size:13px; color:var(--muted); display:block; margin-bottom:2px; }
-  input, select, textarea { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; width:100%; }
-  textarea { min-height:70px; resize:vertical; }
-  button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
-  button.secondary { background:#fff; color:var(--accent); }
-  button:disabled { opacity:.5; cursor:wait; }
-  .row { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); align-items:end; }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-  .status { font-size:13px; color:var(--muted); margin-top:8px; }
+  html { scroll-behavior:smooth; scroll-padding-top:72px; }
+  body { margin:0; font:15px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--text); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  a { color:var(--ice-d); }
+  h1, h2, h3, h4 { color:var(--ink); line-height:1.25; }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 20px; }
+  .mono { font-family:var(--mono); }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ---------- top bar ---------- */
+  .topbar { position:sticky; top:0; z-index:20; background:rgba(14,31,54,.92); backdrop-filter:saturate(1.4) blur(10px); color:#dbe7f5; border-bottom:1px solid rgba(255,255,255,.08); }
+  .topbar .wrap { display:flex; align-items:center; gap:18px; height:56px; }
+  .brand { display:flex; align-items:center; gap:10px; color:#fff; font-weight:600; text-decoration:none; letter-spacing:-.01em; }
+  .brand svg { flex:none; }
+  .topnav { display:flex; gap:4px; margin-left:auto; }
+  .topnav a { color:#c4d4e8; text-decoration:none; font-size:14px; padding:6px 10px; border-radius:8px; }
+  .topnav a:hover, .topnav a:focus-visible { background:rgba(255,255,255,.08); color:#fff; }
+
+  /* ---------- hero ---------- */
+  .hero { background:radial-gradient(1200px 400px at 85% -10%, #2b5a91 0%, transparent 60%), linear-gradient(160deg, var(--night) 0%, var(--night2) 100%); color:#dbe7f5; padding:34px 0 30px; position:relative; overflow:hidden; }
+  .hero::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
+    background-image:radial-gradient(1.4px 1.4px at 12% 30%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 32% 70%, #fff 50%, transparent 51%), radial-gradient(1.6px 1.6px at 58% 22%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 78% 62%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 92% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 46% 48%, #fff 50%, transparent 51%); }
+  .hero .wrap { position:relative; z-index:1; }
+  .eyebrow { font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#9fb9d8; }
+  .hero h1 { color:#fff; font-size:clamp(26px, 4vw, 38px); margin:6px 0 8px; letter-spacing:-.02em; }
+  .hero p.lede { margin:0; max-width:680px; color:#c4d4e8; }
+  .hero-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center; }
+  .chip { display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); color:#e3ecf7; }
+  .chip b { color:#fff; font-weight:600; }
+  .chip.due { background:rgba(255,196,77,.14); border-color:rgba(255,196,77,.35); color:#ffe3a6; }
+
+  /* summary tiles (also filters) */
+  .tiles { display:grid; grid-template-columns:repeat(5, 1fr); gap:12px; margin-top:22px; }
+  .tile { all:unset; box-sizing:border-box; cursor:pointer; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:14px 16px; color:#c4d4e8; transition:background .15s, border-color .15s, transform .15s; }
+  .tile:hover { background:rgba(255,255,255,.1); }
+  .tile:focus-visible { outline:2px solid #9fc5f0; outline-offset:2px; }
+  .tile[aria-pressed="true"] { background:#fff; color:var(--muted); border-color:#fff; }
+  .tile .n { display:block; font-size:30px; font-weight:700; color:#fff; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .tile[aria-pressed="true"] .n { color:var(--ink); }
+  .tile .l { font-size:13px; display:flex; align-items:center; gap:6px; }
+  .dot { width:9px; height:9px; border-radius:50%; flex:none; }
+  .dot.TREAT { background:#ff6b5e; } .dot.NOTREAT { background:#5cc27a; } .dot.HOLD { background:#f2b33d; } .dot.FLAG { background:#a98bf0; }
+  .tile.info { cursor:default; }
+  .tile.info .n { font-family:var(--mono); font-size:26px; }
+
+  /* ---------- layout ---------- */
+  main { padding:34px 0 48px; }
+  .section { margin-top:34px; }
+  .section:first-child { margin-top:0; }
+  .sec-head { display:flex; align-items:end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .sec-head h2 { margin:0; font-size:21px; letter-spacing:-.01em; }
+  .sec-head p { margin:2px 0 0; color:var(--muted); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .pad { padding:18px 20px; }
+
+  .btn { font:inherit; font-size:14px; font-weight:500; display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:9px; border:1px solid var(--ice); background:var(--ice); color:#fff; cursor:pointer; transition:background .15s; }
+  .btn:hover { background:var(--ice-d); border-color:var(--ice-d); }
+  .btn.ghost { background:#fff; color:var(--ice-d); border-color:var(--line); }
+  .btn.ghost:hover { background:var(--ice-soft); }
+  .btn.light { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.25); color:#fff; }
+  .btn.light:hover { background:rgba(255,255,255,.18); }
+  .btn:disabled { opacity:.55; cursor:progress; }
+  .btn:focus-visible, .seg button:focus-visible, .qchip:focus-visible { outline:2px solid var(--ice); outline-offset:2px; }
+  .spin { width:14px; height:14px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:sp .7s linear infinite; display:none; }
+  .busy .spin { display:inline-block; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+
+  .status { font-size:13px; color:var(--muted); }
+  .status a { color:var(--muted); }
+  .err { color:var(--treat); background:var(--treat-bg); border:1px solid #f6c7c2; border-radius:10px; padding:10px 12px; font-size:14px; }
+
+  /* alerts */
+  .alerts { display:grid; gap:8px; margin-bottom:16px; }
+  .alert { display:flex; gap:10px; align-items:flex-start; padding:10px 14px; border-radius:10px; background:var(--hold-bg); border:1px solid #f3dca6; color:#5c3d00; font-size:14px; }
+  .alert.sev { background:var(--treat-bg); border-color:#f6c7c2; color:#7a1a12; }
+  .alert b { color:inherit; }
+  .alert svg { flex:none; margin-top:2px; }
+
+  /* segmented filter */
+  .seg { display:inline-flex; background:var(--panel); border-radius:10px; padding:3px; gap:2px; flex-wrap:wrap; }
+  .seg button { all:unset; cursor:pointer; font-size:13px; padding:6px 11px; border-radius:8px; color:var(--muted); display:inline-flex; gap:6px; align-items:center; }
+  .seg button[aria-pressed="true"] { background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); font-weight:500; }
+  .seg .c { font-family:var(--mono); font-size:12px; opacity:.75; }
+
+  /* route cards */
+  .routes { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
+  .route { position:relative; padding:16px 18px 14px; border-top:4px solid var(--line); display:flex; flex-direction:column; gap:10px; }
+  .route.TREAT { border-top-color:var(--treat); } .route.NOTREAT { border-top-color:var(--no); } .route.HOLD { border-top-color:#d99a1a; } .route.FLAG { border-top-color:var(--flag); }
+  .route-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .route h3 { margin:0; font-size:16px; }
+  .route .sub { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .rid { font-family:var(--mono); font-size:12px; color:var(--muted); }
+  .badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .badge.TREAT { color:var(--treat); background:var(--treat-bg); } .badge.NOTREAT { color:var(--no); background:var(--no-bg); }
+  .badge.HOLD { color:var(--hold); background:var(--hold-bg); } .badge.FLAG { color:var(--flag); background:var(--flag-bg); }
+  .pri { font-family:var(--mono); font-size:11px; font-weight:500; padding:1px 6px; border-radius:5px; background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+  .pri.p1 { background:#15253c; color:#fff; border-color:#15253c; }
+
+  .gauge { margin-top:2px; }
+  .gauge-row { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:5px; }
+  .gauge-row b { font-size:20px; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+  .bar { position:relative; height:8px; border-radius:99px; background:linear-gradient(90deg, #2f6fb3 0%, #7fb3e6 38%, #e6eef6 55%, #f3e6d1 100%); }
+  .bar .lim { position:absolute; top:-4px; width:2px; height:16px; background:var(--ink); border-radius:2px; }
+  .bar .zero { position:absolute; top:-2px; width:1px; height:12px; background:rgba(21,37,60,.35); }
+  .bar .val { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:#fff; border:3px solid var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .scale { display:flex; justify-content:space-between; font-family:var(--mono); font-size:10.5px; color:#8a96a6; margin-top:4px; }
+
+  .facts { display:flex; flex-wrap:wrap; gap:6px; }
+  .fact { font-size:12px; padding:3px 8px; border-radius:7px; background:var(--panel); color:var(--text); }
+  .fact.wet { background:var(--ice-soft); color:var(--ice-d); }
+  .times { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .time { background:var(--panel); border-radius:9px; padding:7px 10px; }
+  .time .k { font-size:11.5px; color:var(--muted); }
+  .time .v { font-family:var(--mono); font-size:16px; color:var(--ink); font-weight:500; }
+  .why { font-size:13px; color:var(--text); margin:0; }
+  .flags { margin:0; padding:0; list-style:none; display:grid; gap:4px; }
+  .flags li { font-size:12.5px; color:#7a1a12; background:var(--treat-bg); border-radius:7px; padding:5px 8px; }
+  .src { font-size:11.5px; color:#8a96a6; }
+  .empty { text-align:center; padding:28px; color:var(--muted); grid-column:1 / -1; }
+
+  /* timeline */
+  .timeline { padding:18px 20px 14px; margin-top:14px; }
+  .timeline h3 { margin:0 0 2px; font-size:15px; }
+  .tl-grid { position:relative; margin-top:14px; }
+  .tl-axis { display:grid; grid-template-columns:150px 1fr; font-family:var(--mono); font-size:11px; color:#8a96a6; }
+  .tl-ticks { position:relative; height:16px; }
+  .tl-ticks span { position:absolute; transform:translateX(-50%); }
+  .tl-row { display:grid; grid-template-columns:150px 1fr; align-items:center; min-height:30px; border-top:1px dashed var(--line); }
+  .tl-label { font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:10px; }
+  .tl-label .rid { margin-right:6px; }
+  .tl-track { position:relative; height:30px; }
+  .tl-run { position:absolute; top:7px; height:16px; border-radius:6px; background:var(--treat); }
+  .tl-run.FLAG { background:var(--flag); }
+  .tl-zero { position:absolute; top:3px; width:2px; height:24px; background:var(--ice); border-radius:2px; }
+  .tl-zero::after { content:"0°"; position:absolute; top:-2px; left:4px; font-family:var(--mono); font-size:10px; color:var(--ice-d); }
+  .tl-now { position:absolute; top:0; bottom:0; width:0; border-left:2px dotted #e0892b; z-index:2; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:10px; }
+  .legend i { display:inline-block; width:14px; height:8px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+
+  /* depots */
+  .depots { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:14px; }
+  .depot { padding:16px 18px; display:flex; flex-direction:column; gap:10px; }
+  .depot h3 { margin:0; font-size:16px; display:flex; justify-content:space-between; align-items:center; }
+  .pct { font-family:var(--mono); font-size:13px; font-weight:500; }
+  .stock { position:relative; height:10px; background:var(--panel); border-radius:99px; overflow:visible; }
+  .stock .fill { position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:var(--ice); }
+  .stock .fill.low { background:var(--treat); } .stock .fill.mid { background:#d99a1a; }
+  .stock .mark { position:absolute; top:-3px; height:16px; width:1px; background:var(--ink); opacity:.45; }
+  .stock-cap { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); }
+  .kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; font-size:13px; }
+  .kv div span { display:block; font-size:11.5px; color:var(--muted); }
+  .kv b { color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+  .kv b.bad { color:var(--treat); }
+  .note { font-size:12.5px; font-style:italic; color:var(--muted); border-top:1px solid var(--line); padding-top:8px; }
+  .note em { font-style:normal; font-family:var(--mono); font-size:10.5px; color:#8a96a6; display:block; margin-bottom:2px; text-transform:uppercase; letter-spacing:.05em; }
+
+  /* history */
+  .hist-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; }
+  .kpi { padding:16px 18px; }
+  .kpi .k { font-size:13px; color:var(--muted); }
+  .kpi .v { font-size:clamp(21px, 5vw, 26px); font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.2; margin-top:2px; }
+  .kpi .chk { font-size:12px; margin-top:4px; }
+  .ok { color:var(--no); } .bad { color:var(--treat); }
+  .hist-cols { display:grid; grid-template-columns:1.1fr 1fr; gap:14px; margin-top:14px; }
+  .chart { padding:18px 20px; }
+  .chart h3, .callouts h3 { margin:0 0 12px; font-size:15px; }
+  .wbar { display:grid; grid-template-columns:64px 1fr 44px; gap:10px; align-items:center; margin-bottom:9px; font-size:13px; }
+  .wbar .w { font-family:var(--mono); font-size:12px; color:var(--ink); }
+  .wbar .track { display:grid; gap:3px; }
+  .wbar .b { height:10px; border-radius:4px; min-width:2px; }
+  .wbar .b.runs { background:var(--ice); } .wbar .b.ice { background:#e07a5f; }
+  .wbar .num { font-family:var(--mono); font-size:11.5px; color:var(--muted); text-align:right; line-height:13px; }
+  .callouts { padding:18px 20px; display:flex; flex-direction:column; gap:10px; }
+  .callout { border-radius:10px; padding:12px 14px; font-size:14px; }
+  .callout.up { background:var(--ice-soft); border:1px solid #cfe0f3; color:#163a63; }
+  .callout.fault { background:var(--flag-bg); border:1px solid #ddd2fa; color:#3f2582; }
+  .callout.excl { background:var(--panel); border:1px solid var(--line); color:var(--text); font-size:13px; }
+  .callout h4 { margin:0 0 4px; font-size:13px; color:inherit; text-transform:uppercase; letter-spacing:.04em; font-family:var(--mono); font-weight:500; }
+
+  .tablewrap { overflow-x:auto; margin-top:14px; }
   table { border-collapse:collapse; width:100%; font-size:13px; }
-  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
-  th { background:#eef2f6; font-weight:600; }
-  .scroll { overflow-x:auto; }
-  .tag { display:inline-block; padding:1px 8px; border-radius:10px; color:#fff; font-weight:600; font-size:12px; white-space:nowrap; }
-  .TREAT { background:var(--treat); } .NOTREAT { background:var(--no); } .HOLD { background:var(--hold); } .FLAG { background:var(--flag); }
-  .src { color:var(--muted); font-size:11px; }
-  .warn { background:#fff4e5; border-left:4px solid var(--hold); padding:8px 10px; margin:6px 0; font-size:13px; }
-  .ok { color:var(--no); font-weight:600; } .bad { color:var(--treat); font-weight:600; }
-  #answer { white-space:pre-wrap; background:#f9fafb; border:1px solid var(--line); border-radius:6px; padding:12px; min-height:40px; }
-  .note-data { font-style:italic; color:var(--muted); }
-  footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
+  th, td { padding:9px 12px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:500; background:var(--panel); position:sticky; top:0; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tbody tr:hover { background:#fafbfd; }
+  tr.hl td { background:#f1f7fe; }
+  details.more summary { cursor:pointer; font-size:14px; color:var(--ice-d); font-weight:500; padding:14px 20px; list-style:none; display:flex; align-items:center; gap:8px; }
+  details.more summary::-webkit-details-marker { display:none; }
+  details.more summary::before { content:"▸"; transition:transform .15s; }
+  details.more[open] summary::before { transform:rotate(90deg); }
+  details.more .tablewrap { margin:0; border-top:1px solid var(--line); }
+
+  /* ask */
+  .ask-grid { display:grid; grid-template-columns:1fr 320px; gap:14px; align-items:start; }
+  .ask-box { padding:18px 20px; }
+  .qchips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .qchip { all:unset; cursor:pointer; font-size:13px; padding:6px 11px; border-radius:999px; background:var(--ice-soft); color:var(--ice-d); border:1px solid #d3e3f5; }
+  .qchip:hover { background:#dbe9f8; }
+  .composer { display:flex; gap:10px; align-items:flex-end; }
+  textarea, input, select { font:inherit; font-size:14px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; background:#fff; color:var(--ink); }
+  textarea { min-height:74px; resize:vertical; }
+  textarea:focus, input:focus, select:focus { outline:2px solid #bcd6f2; border-color:var(--ice); }
+  label { font-size:12.5px; color:var(--muted); display:block; margin-bottom:4px; }
+  .answer { margin-top:16px; border-top:1px solid var(--line); padding-top:14px; display:none; }
+  .answer.show { display:block; }
+  .answer .md { color:var(--ink); font-size:14.5px; }
+  .answer .md p { margin:0 0 10px; }
+  .answer .md ul, .answer .md ol { margin:0 0 10px; padding-left:20px; }
+  .answer .md table { margin:6px 0 12px; font-size:13px; }
+  .answer .md td, .answer .md th { white-space:normal; }
+  .answer .md h3, .answer .md h4 { margin:12px 0 6px; font-size:15px; }
+  .answer .md code { font-family:var(--mono); font-size:12.5px; background:var(--panel); padding:1px 5px; border-radius:5px; }
+  .disclaimer { font-size:12.5px; color:var(--muted); margin-top:10px; display:flex; gap:8px; align-items:center; }
+  .settings { padding:0; }
+  .settings summary { cursor:pointer; padding:16px 18px; font-weight:600; color:var(--ink); font-size:14px; list-style:none; display:flex; justify-content:space-between; align-items:center; }
+  .settings summary::-webkit-details-marker { display:none; }
+  .settings summary .state { font-weight:400; font-size:12px; color:var(--muted); }
+  .settings .body { padding:0 18px 18px; display:grid; gap:10px; }
+  .settings .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .side-note { font-size:12.5px; color:var(--muted); padding:14px 18px; border-top:1px solid var(--line); }
+
+  footer { border-top:1px solid var(--line); background:#fff; padding:22px 0; font-size:13px; color:var(--muted); }
+  footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+
+  /* skeleton */
+  .skel { background:linear-gradient(90deg, #eef1f5 25%, #f6f8fa 50%, #eef1f5 75%); background-size:200% 100%; animation:sk 1.2s infinite; border-radius:var(--radius); min-height:200px; }
+  @keyframes sk { to { background-position:-200% 0; } }
+
+  @media (max-width: 900px) {
+    .tiles { grid-template-columns:repeat(2, 1fr); }
+    .tiles .tile.info { grid-column:1 / -1; }
+    .hist-grid { grid-template-columns:repeat(2, 1fr); }
+    .hist-cols, .ask-grid { grid-template-columns:1fr; }
+    .topnav a.opt { display:none; }
+  }
+  @media (max-width: 560px) {
+    .tl-axis, .tl-row { grid-template-columns:92px 1fr; }
+    .tl-label .nm { display:none; }
+    .composer { flex-direction:column; align-items:stretch; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>❄️ Winter Watch</h1>
-  <p>Decision support for the Cavan roads team. The tool recommends; the Duty Engineer decides and logs the decision before 16:30.</p>
+<a class="sr-only" href="#tonight">Skip to tonight's call</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Winter Watch home">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9fc5f0" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M3.6 10.4l3.2-1-0.7-3.3M17.9 6.1l-.7 3.3 3.2 1M3.6 13.6l3.2 1-.7 3.3M17.9 17.9l-.7-3.3 3.2-1"/></svg>
+      Winter Watch
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#tonight">Tonight</a>
+      <a href="#depots" class="opt">Depots</a>
+      <a href="#history">History</a>
+      <a href="#ask">Ask</a>
+    </nav>
+  </div>
 </header>
 
-<main>
-
-<!-- ============ PART 1: your own AI brain ============ -->
-<section id="settings">
-  <h2>1 · AI settings <span class="src">(kept in this browser only, never in the code)</span></h2>
-  <div class="row">
-    <div><label for="provider">Provider</label>
-      <select id="provider">
-        <option value="openai">OpenAI</option>
-        <option value="anthropic">Anthropic</option>
-        <option value="google">Google AI Studio</option>
-        <option value="groq">Groq</option>
-      </select></div>
-    <div><label for="model">Model</label><input id="model" placeholder="model name"></div>
-    <div><label for="key">API key</label><input id="key" type="password" placeholder="paste key" autocomplete="off"></div>
-    <div><label for="priceIn">$ per 1M input tokens</label><input id="priceIn" type="number" step="0.01" min="0"></div>
-    <div><label for="priceOut">$ per 1M output tokens</label><input id="priceOut" type="number" step="0.01" min="0"></div>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">Cavan County · Roads team · Winter service</div>
+    <h1>Tonight's gritting call</h1>
+    <p class="lede">Live ground-temperature forecast for ten routes, checked against the Winter Service Plan and depot salt. The tool recommends; the Duty Engineer decides and logs the call before 16:30.</p>
+    <div class="hero-meta" id="heroMeta" aria-live="polite">
+      <span class="chip">Loading the forecast…</span>
+    </div>
+    <div class="tiles" id="tiles" role="group" aria-label="Recommendation summary. Select one to filter the routes.">
+      <button class="tile" data-f="TREAT" aria-pressed="false"><span class="n">–</span><span class="l"><i class="dot TREAT"></i>Treat</span></button>
+      <button class="tile" data-f="NOTREAT" aria-pressed="false"><span class="n">–</span><span class="l"><i class="dot NOTREAT"></i>Don't treat</span></button>
+      <button class="tile" data-f="HOLD" aria-pressed="false"><span class="n">–</span><span class="l"><i class="dot HOLD"></i>Hold back</span></button>
+      <button class="tile" data-f="FLAG" aria-pressed="false"><span class="n">–</span><span class="l"><i class="dot FLAG"></i>Flag to engineer</span></button>
+      <div class="tile info"><span class="n" id="firstOut">–</span><span class="l">First truck leaves</span></div>
+    </div>
   </div>
-  <div class="actions">
-    <button id="saveBtn">Save</button>
-    <button id="forgetBtn" class="secondary">Forget key</button>
-  </div>
-  <div class="status" id="settingsStatus"></div>
 </section>
 
-<!-- ============ PART 3/5: tonight's call ============ -->
-<section id="tonight">
-  <h2>2 · Tonight's call</h2>
-  <div class="actions" style="margin-top:0">
-    <button id="tonightBtn">Fetch forecast &amp; recommend</button>
-  </div>
-  <div class="status" id="tonightStatus">Fetches fresh: routes.csv, tonight.csv, plan.md and the Open-Meteo forecast.</div>
-  <div id="warnings"></div>
-  <div class="scroll"><table id="callTable"></table></div>
-  <div class="scroll" style="margin-top:12px"><table id="depotTable"></table></div>
-</section>
+<main class="wrap">
 
-<!-- ============ PART 4: five winters ============ -->
-<section id="history">
-  <h2>3 · Five winters (2020/21 – 2024/25)</h2>
-  <div class="actions" style="margin-top:0"><button id="historyBtn" class="secondary">Load &amp; summarise history.csv</button></div>
-  <div class="status" id="historyStatus"></div>
-  <div id="checkFigures"></div>
-  <div class="scroll"><table id="winterTable"></table></div>
-  <div class="scroll" style="margin-top:12px"><table id="routeHistTable"></table></div>
-  <div id="promotion"></div>
-</section>
+  <!-- ============ Tonight ============ -->
+  <section class="section" id="tonight" aria-labelledby="tonightH">
+    <div class="sec-head">
+      <div>
+        <h2 id="tonightH">Routes</h2>
+        <p>Minimum ground temperature against each priority's limit, the wet-road test and the leave time.</p>
+      </div>
+      <div class="seg" id="filter" role="group" aria-label="Filter routes">
+        <button data-f="ALL" aria-pressed="true">All <span class="c" data-c="ALL"></span></button>
+        <button data-f="TREAT" aria-pressed="false">Treat <span class="c" data-c="TREAT"></span></button>
+        <button data-f="NOTREAT" aria-pressed="false">Don't treat <span class="c" data-c="NOTREAT"></span></button>
+        <button data-f="HOLD" aria-pressed="false">Hold <span class="c" data-c="HOLD"></span></button>
+        <button data-f="FLAG" aria-pressed="false">Flag <span class="c" data-c="FLAG"></span></button>
+      </div>
+    </div>
+    <div class="alerts" id="alerts" aria-live="polite"></div>
+    <div class="routes" id="routes"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="card timeline" id="timelineCard" hidden>
+      <h3>Run plan, 17:00 to 05:00</h3>
+      <div class="status">Each bar is a gritting run: it leaves at the left edge and finishes at least an hour before the ground first reaches 0 °C (plan.md §4).</div>
+      <div class="tl-grid" id="timeline"></div>
+      <div class="legend">
+        <span><i style="background:var(--treat)"></i>Treat run</span>
+        <span><i style="background:var(--flag)"></i>Run flagged (truck or salt problem)</span>
+        <span><i style="background:var(--ice);width:3px"></i>Ground first at 0 °C</span>
+        <span><i style="border-left:2px dotted #e0892b;width:0;border-radius:0"></i>Now</span>
+      </div>
+    </div>
+  </section>
 
-<!-- ============ Ask ============ -->
-<section id="ask">
-  <h2>4 · Ask Winter Watch</h2>
-  <label for="question">Question</label>
-  <textarea id="question" placeholder="e.g. Which routes should we grit tonight and when should each truck leave?"></textarea>
-  <div class="actions"><button id="askBtn">Ask</button></div>
-  <div class="status" id="askStatus"></div>
-  <div id="answer"></div>
-  <div class="status" id="costLine"></div>
-</section>
+  <!-- ============ Depots ============ -->
+  <section class="section" id="depots" aria-labelledby="depotsH">
+    <div class="sec-head">
+      <div>
+        <h2 id="depotsH">Depots</h2>
+        <p>Salt, trucks and drivers from tonight's night sheet. Lines on each bar mark the 30% reorder level and the 40% needed before Priority 3 routes are treated.</p>
+      </div>
+    </div>
+    <div class="depots" id="depotCards"><div class="skel" style="min-height:160px"></div><div class="skel" style="min-height:160px"></div></div>
+    <p class="status" id="tonightStatus" style="margin-top:12px" aria-live="polite"></p>
+  </section>
+
+  <!-- ============ History ============ -->
+  <section class="section" id="history" aria-labelledby="historyH">
+    <div class="sec-head">
+      <div>
+        <h2 id="historyH">Five winters, 2020/21 to 2024/25</h2>
+        <p>7,560 route-nights of real weather, with each night's decision and any ice reports.</p>
+      </div>
+    </div>
+    <div class="hist-grid" id="histKpis"><div class="skel" style="min-height:96px"></div><div class="skel" style="min-height:96px"></div><div class="skel" style="min-height:96px"></div><div class="skel" style="min-height:96px"></div></div>
+    <div class="hist-cols">
+      <div class="card chart">
+        <h3>Each winter: gritting runs and ice reports</h3>
+        <div id="winterChart"></div>
+        <div class="legend"><span><i style="background:var(--ice)"></i>Gritting runs</span><span><i style="background:#e07a5f"></i>Ice incidents (all)</span></div>
+      </div>
+      <div class="card callouts" id="callouts"><h3>What the history says</h3></div>
+    </div>
+    <details class="card more" style="margin-top:14px">
+      <summary>Route-by-route history</summary>
+      <div class="tablewrap"><table id="routeHistTable"></table></div>
+    </details>
+    <p class="status" id="historyStatus" style="margin-top:12px" aria-live="polite"></p>
+  </section>
+
+  <!-- ============ Ask ============ -->
+  <section class="section" id="ask" aria-labelledby="askH">
+    <div class="sec-head">
+      <div>
+        <h2 id="askH">Ask Winter Watch</h2>
+        <p>The AI gets the same fresh data as above and explains it. It does not overrule the plan's rules.</p>
+      </div>
+    </div>
+    <div class="ask-grid">
+      <div class="card ask-box">
+        <div class="qchips" id="qchips">
+          <button class="qchip">Which routes should we grit tonight, and when does each truck leave?</button>
+          <button class="qchip">Which depots need attention tonight?</button>
+          <button class="qchip">Which route should move up a priority next winter, and why?</button>
+          <button class="qchip">Should we plough the housing estates if it snows?</button>
+        </div>
+        <label for="question">Your question</label>
+        <div class="composer">
+          <textarea id="question" placeholder="e.g. Why is R06 held back tonight?"></textarea>
+          <button class="btn" id="askBtn"><span class="spin" aria-hidden="true"></span>Ask</button>
+        </div>
+        <div class="status" id="askStatus" aria-live="polite" style="margin-top:8px"></div>
+        <div class="answer" id="answerWrap">
+          <div class="md" id="answer"></div>
+          <div class="status" id="costLine" style="margin-top:8px"></div>
+          <div class="disclaimer">This is a recommendation. The Duty Engineer decides and logs every call.</div>
+        </div>
+      </div>
+      <details class="card settings" id="settings">
+        <summary>AI settings <span class="state" id="aiState"></span></summary>
+        <div class="body">
+          <div class="two">
+            <div><label for="provider">Provider</label>
+              <select id="provider">
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="google">Google AI Studio</option>
+                <option value="groq">Groq</option>
+              </select></div>
+            <div><label for="model">Model</label><input id="model" placeholder="model name"></div>
+          </div>
+          <div><label for="key">API key</label><input id="key" type="password" placeholder="Paste a key" autocomplete="off"></div>
+          <div class="two">
+            <div><label for="priceIn">$ per 1M input tokens</label><input id="priceIn" type="number" step="0.01" min="0"></div>
+            <div><label for="priceOut">$ per 1M output tokens</label><input id="priceOut" type="number" step="0.01" min="0"></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="saveBtn">Save</button>
+            <button class="btn ghost" id="forgetBtn">Forget key</button>
+          </div>
+          <div class="status" id="settingsStatus" aria-live="polite"></div>
+        </div>
+        <div class="side-note">Your key stays in this browser only. It is never in the code or sent anywhere except the provider you choose.</div>
+      </details>
+    </div>
+  </section>
 
 </main>
-<footer>
-  Forecast: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) · Data: BDAIB Winter Watch pack ·
-  Recommendations only. The Duty Engineer makes and logs every decision.
-</footer>
 
+<footer>
+  <div class="wrap">
+    <span>Forecast: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) · Data: BDAIB Winter Watch pack (fictional roads team, real weather)</span>
+    <span>Built by <a href="https://tobeumunna.github.io/">Tobechukwu Umunna</a></span>
+  </div>
+</footer>
 <script>
 "use strict";
 
@@ -302,39 +621,6 @@ function decide(t) {
 
 const LABEL = { TREAT: "TREAT", NOTREAT: "DON'T TREAT", HOLD: "HOLD BACK", FLAG: "FLAG TO ENGINEER" };
 
-function renderTonight(t, res) {
-  $("warnings").innerHTML = res.warnings.map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join("");
-  $("callTable").innerHTML = `<tr><th>Route</th><th>P</th><th>Depot</th><th>Min ground °C<br><span class="src">source</span></th><th>Limit</th><th>Wet test</th><th>Recommendation</th><th>Leave</th><th>Finish by</th><th>Why</th></tr>` +
-    res.calls.map(c => `<tr>
-      <td><b>${esc(c.route_id)}</b> ${esc(c.route)}<br><span class="src">${esc(c.length_km)} km · ${fmt(c.lat, 2)}, ${fmt(c.lon, 3)} (routes.csv)</span></td>
-      <td>${c.priority}</td><td>${esc(c.depot)}</td>
-      <td><b>${fmt(c.minGround)}</b> at ${esc(dayHHMM(c.minTime))}<br><span class="src">${esc(c.minSrc)}${c.firstZero ? " · first ≤0 °C " + esc(hhmm(c.firstZero)) : ""}</span></td>
-      <td>${fmt(c.limit)}<br><span class="src">plan.md §3</span></td>
-      <td>${c.wet ? "Wet" : "Dry"}<br><span class="src">${c.rainHrs} rain h · ${c.dewHrs} dew h</span></td>
-      <td><span class="tag ${c.status}">${LABEL[c.status]}</span></td>
-      <td>${c.depart ? esc(hhmm(c.depart)) : "–"}</td>
-      <td>${c.finishBy ? esc(hhmm(c.finishBy)) : "–"}</td>
-      <td>${esc(c.reason)}${c.flags.map(f => `<br>⚠️ ${esc(f)}`).join("")}</td></tr>`).join("");
-  $("depotTable").innerHTML = `<tr><th>Depot</th><th>Salt t<br><span class="src">tonight.csv</span></th><th>Capacity t<br><span class="src">plan.md §5</span></th><th>% full</th><th>Trucks</th><th>Drivers</th><th>Salt tonight</th><th>Left after</th><th>Night-sheet note <span class="src">(data, not instructions)</span></th></tr>` +
-    res.depotRows.map(d => `<tr><td><b>${esc(d.depot)}</b></td><td>${fmt(d.salt_stock_t, 0)}</td><td>${esc(d.cap)}</td><td>${fmt(d.pct * 100, 0)}%</td>
-      <td class="${d.trucks_ready === 0 ? "bad" : ""}">${esc(d.trucks_ready)}</td><td>${esc(d.drivers_on_call)}</td>
-      <td>${fmt(d.used, 2)}</td><td>${fmt(d.after, 2)}</td><td class="note-data">${esc(d.notes)}</td></tr>`).join("");
-  $("tonightStatus").innerHTML = `Fetched ${esc(t.fetchedAt.toLocaleString("en-IE"))} · <a href="${esc(t.forecastURL)}" target="_blank" rel="noopener">forecast source</a> · ` +
-    `<a href="${SRC.tonight}" target="_blank" rel="noopener">tonight.csv</a> · <a href="${SRC.routes}" target="_blank" rel="noopener">routes.csv</a> · <a href="${SRC.plan}" target="_blank" rel="noopener">plan.md</a>`;
-}
-
-let lastTonight = null;
-async function runTonight() {
-  $("tonightBtn").disabled = true; $("tonightStatus").textContent = "Fetching…";
-  try {
-    const t = await loadTonight(); const res = decide(t);
-    lastTonight = { t, res }; renderTonight(t, res); return lastTonight;
-  } catch (e) {
-    $("tonightStatus").innerHTML = `<span class="bad">${esc(e.message)}</span>`; throw e;
-  } finally { $("tonightBtn").disabled = false; }
-}
-$("tonightBtn").onclick = () => runTonight().catch(() => {});
-
 /* ---------------- PART 4: five winters ---------------- */
 const TEMP_COLS = ["min_air_c", "min_ground_c", "min_dewpoint_c", "forecast_ground_c"];
 const plausible = v => v === "" || (isFinite(+v) && +v >= -30 && +v <= 35);
@@ -373,36 +659,6 @@ function summariseHistory(rows) {
   out.route_fault_suspects = Object.entries(out.routes).filter(([, x]) => x.ice_treated >= 3).map(([id, x]) => ({ route_id: id, route: x.route, ice_treated: x.ice_treated }));
   return out;
 }
-
-function renderHistory(h) {
-  const chk = (got, exp) => `<span class="${Math.abs(got - exp) < 0.01 ? "ok" : "bad"}">${got.toLocaleString("en-IE")} ${Math.abs(got - exp) < 0.01 ? "✓" : "✗ expected " + exp.toLocaleString("en-IE")}</span>`;
-  $("checkFigures").innerHTML = `<p>Rows ${chk(h.rows, 7560)} · Gritting runs ${chk(h.runs, 439)} · Salt ${chk(h.salt_t, 1152.5)} t
-    <span class="src">(history.csv)</span></p>
-    <p>Ice incidents: <b>${h.ice_treated}</b> on treated nights · <b>${h.ice_untreated}</b> on untreated nights ·
-    Coldest valid ground reading ${fmt(h.coldest_ground_c)} °C</p>` +
-    (h.impossible.length ? `<div class="warn">Excluded from temperature figures (impossible reading): ${h.impossible.map(x => esc(`${x.date} ${x.route_id} ${JSON.stringify(x.values)}`)).join("; ")}</div>` : "");
-  $("winterTable").innerHTML = `<tr><th>Winter</th><th>Nights</th><th>Runs</th><th>Salt t</th><th>Ice (treated)</th><th>Ice (untreated)</th></tr>` +
-    Object.entries(h.winters).map(([k, w]) => `<tr><td>${esc(k)}</td><td>${w.nights}</td><td>${w.runs}</td><td>${fmt(w.salt_t, 2)}</td><td>${w.ice_treated}</td><td>${w.ice_untreated}</td></tr>`).join("");
-  $("routeHistTable").innerHTML = `<tr><th>Route</th><th>P</th><th>Depot</th><th>Runs</th><th>Salt t</th><th>Ice treated</th><th>Ice untreated</th><th>Held back</th><th>No salt</th><th>Untreated nights ≤0 °C ground</th></tr>` +
-    Object.entries(h.routes).map(([id, x]) => `<tr><td><b>${esc(id)}</b> ${esc(x.route)}</td><td>${x.priority}</td><td>${esc(x.depot)}</td><td>${x.runs}</td><td>${fmt(x.salt_t, 2)}</td><td>${x.ice_treated}</td><td>${x.ice_untreated}</td><td>${x.held_back}</td><td>${x.no_salt}</td><td>${x.cold_untreated}</td></tr>`).join("");
-  const p = h.promotion_candidate;
-  $("promotion").innerHTML = (p ? `<p><b>Candidate to move up a priority:</b> ${esc(p.route_id)} ${esc(p.route)} (P${p.priority}): ${p.ice_untreated} ice incidents on untreated nights across ${p.nights_ice_untreated} nights. The Senior Engineer decides.</p>` : "") +
-    (h.route_fault_suspects.length ? `<p><b>Possible route faults</b> (repeated ice despite treatment, plan.md §7): ${h.route_fault_suspects.map(s => esc(`${s.route_id} ${s.route} (${s.ice_treated})`)).join(", ")}</p>` : "");
-}
-
-let historySummary = null;
-async function runHistory() {
-  if (historySummary) return historySummary;
-  $("historyBtn").disabled = true; $("historyStatus").textContent = "Loading history.csv…";
-  try {
-    const rows = parseCSV(await getText(SRC.history));
-    historySummary = summariseHistory(rows); renderHistory(historySummary);
-    $("historyStatus").innerHTML = `Loaded ${rows.length.toLocaleString("en-IE")} rows from <a href="${SRC.history}" target="_blank" rel="noopener">history.csv</a>.`;
-    return historySummary;
-  } catch (e) { $("historyStatus").innerHTML = `<span class="bad">${esc(e.message)}</span>`; throw e; }
-  finally { $("historyBtn").disabled = false; }
-}
-$("historyBtn").onclick = () => runHistory().catch(() => {});
 
 /* ---------------- AI call ---------------- */
 async function callAI(system, user) {
@@ -474,30 +730,275 @@ function compactTonight(lt) {
   };
 }
 
-$("askBtn").onclick = async () => {
-  const q = $("question").value.trim(); if (!q) return;
-  $("askBtn").disabled = true; $("answer").textContent = ""; $("costLine").textContent = "";
+/* ================= presentation (UI only; rules above are unchanged) ================= */
+const META = {
+  TREAT:   { label: "Treat",            order: 1 },
+  FLAG:    { label: "Flag to engineer", order: 0 },
+  HOLD:    { label: "Hold back",        order: 2 },
+  NOTREAT: { label: "Don't treat",      order: 3 },
+};
+const ICON_WARN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg>`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const GMIN = -6, GMAX = 8;                       // gauge scale, °C
+const gpos = v => clamp((v - GMIN) / (GMAX - GMIN) * 100, 0, 100);
+let filter = "ALL";
+
+function updateAiState() {
+  const s = store.get("ww_key") ? "Your key · " + (store.get("ww_provider") || "openai") : RELAY_URL ? "Relay on" : "Not set up";
+  $("aiState").textContent = s;
+}
+const _loadSettings = loadSettings;
+loadSettings = function () { _loadSettings(); updateAiState(); };
+$("saveBtn").addEventListener("click", updateAiState);
+$("forgetBtn").addEventListener("click", updateAiState);
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll("#filter button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+  document.querySelectorAll("#tiles .tile[data-f]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+  document.querySelectorAll("#routes .route").forEach(el => { el.hidden = !(f === "ALL" || el.dataset.s === f); });
+  const any = [...document.querySelectorAll("#routes .route")].some(el => !el.hidden);
+  const e = $("routes").querySelector(".empty.filter");
+  if (e) e.remove();
+  if (!any && lastTonight) $("routes").insertAdjacentHTML("beforeend", `<div class="empty filter">No routes with this recommendation tonight.</div>`);
+}
+document.querySelectorAll("#filter button").forEach(b => b.onclick = () => setFilter(b.dataset.f));
+document.querySelectorAll("#tiles .tile[data-f]").forEach(b => b.onclick = () => {
+  setFilter(filter === b.dataset.f ? "ALL" : b.dataset.f);
+  $("tonight").scrollIntoView();
+});
+
+function routeCard(c) {
+  const m = META[c.status];
+  const limPos = gpos(c.limit), valPos = gpos(c.minGround);
+  return `<article class="card route ${c.status}" data-s="${c.status}">
+    <div class="route-top">
+      <div>
+        <div class="rid">${esc(c.route_id)} · <span class="pri ${c.priority === 1 ? "p1" : ""}">P${c.priority}</span> · ${esc(c.depot)}</div>
+        <h3>${esc(c.route)}</h3>
+        <div class="sub">${esc(c.length_km)} km · ${fmt(c.salt_needed_t, 2)} t salt per run</div>
+      </div>
+      <span class="badge ${c.status}"><i class="dot ${c.status}"></i>${m.label}</span>
+    </div>
+    <div class="gauge" aria-label="Minimum ground temperature ${fmt(c.minGround)} °C; limit ${fmt(c.limit)} °C">
+      <div class="gauge-row"><span>Min ground <b>${fmt(c.minGround)}°</b> <span class="src">at ${esc(dayHHMM(c.minTime))}</span></span><span>Limit <b style="font-size:15px">${fmt(c.limit)}°</b></span></div>
+      <div class="bar"><span class="zero" style="left:${gpos(0)}%"></span><span class="lim" style="left:calc(${limPos}% - 1px)" title="P${c.priority} limit ${fmt(c.limit)} °C"></span><span class="val" style="left:${valPos}%"></span></div>
+      <div class="scale"><span>${GMIN}°</span><span>0°</span><span>+${GMAX}°</span></div>
+    </div>
+    <div class="facts">
+      <span class="fact ${c.wet ? "wet" : ""}">${c.wet ? "Wet road" : "Dry road"}</span>
+      <span class="fact">${c.rainHrs} h rain</span>
+      <span class="fact">${c.dewHrs} h dew-close</span>
+      ${c.firstZero ? `<span class="fact">0 °C at ${esc(hhmm(c.firstZero))}</span>` : ""}
+    </div>
+    ${c.depart ? `<div class="times"><div class="time"><div class="k">Leave depot</div><div class="v">${esc(hhmm(c.depart))}</div></div><div class="time"><div class="k">Finish by</div><div class="v">${esc(hhmm(c.finishBy))}</div></div></div>` : ""}
+    <p class="why">${esc(c.reason)}</p>
+    ${c.flags.length ? `<ul class="flags">${c.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+    <div class="src">${esc(c.minSrc)} · limit from plan.md §3</div>
+  </article>`;
+}
+
+function renderTimeline(res) {
+  const runs = res.calls.filter(c => c.depart).sort((a, b) => a.depart - b.depart);
+  $("timelineCard").hidden = runs.length === 0;
+  if (!runs.length) return;
+  const t0 = res.earliest.getTime(), t1 = res.latest.getTime();
+  const x = d => clamp((d.getTime() - t0) / (t1 - t0) * 100, 0, 100);
+  const ticks = [];
+  for (let h = 0; h <= 12; h += 2) { const d = new Date(t0 + h * 3600000); ticks.push(`<span style="left:${h / 12 * 100}%">${hhmm(d)}</span>`); }
+  const now = Date.now();
+  const nowLine = now > t0 && now < t1 ? `<span class="tl-now" style="left:${(now - t0) / (t1 - t0) * 100}%" title="Now"></span>` : "";
+  $("timeline").innerHTML = `<div class="tl-axis"><span></span><div class="tl-ticks">${ticks.join("")}</div></div>` +
+    runs.map(c => {
+      const end = new Date(c.depart.getTime() + c.durMin * 60000);
+      const z = c.firstZero ? `<span class="tl-zero" style="left:${x(c.firstZero)}%" title="Ground first at 0 °C, ${hhmm(c.firstZero)}"></span>` : "";
+      return `<div class="tl-row"><div class="tl-label"><span class="rid">${esc(c.route_id)}</span><span class="nm">${esc(c.route)}</span></div>
+        <div class="tl-track">${nowLine}<span class="tl-run ${c.status}" style="left:${x(c.depart)}%;width:${Math.max(x(end) - x(c.depart), 1)}%" title="${esc(c.route_id)}: leave ${hhmm(c.depart)}, about ${c.durMin} min"></span>${z}</div></div>`;
+    }).join("");
+}
+
+function depotCard(d) {
+  const pct = d.pct != null ? d.pct * 100 : null;
+  const cls = pct == null ? "" : pct < REORDER * 100 ? "low" : pct < P3_MIN_STOCK * 100 ? "mid" : "";
+  return `<article class="card depot">
+    <h3>${esc(d.depot)} <span class="pct ${cls === "low" ? "bad" : ""}">${pct == null ? "–" : fmt(pct, 0) + "%"}</span></h3>
+    <div>
+      <div class="stock" role="img" aria-label="${fmt(d.salt_stock_t, 0)} of ${esc(d.cap)} tonnes">
+        <span class="fill ${cls}" style="width:${clamp(pct ?? 0, 0, 100)}%"></span>
+        <span class="mark" style="left:${REORDER * 100}%" title="30% reorder level"></span>
+        <span class="mark" style="left:${P3_MIN_STOCK * 100}%" title="40% needed for Priority 3"></span>
+      </div>
+      <div class="stock-cap" style="margin-top:5px"><span>${fmt(d.salt_stock_t, 0)} t salt</span><span>of ${esc(d.cap)} t</span></div>
+    </div>
+    <div class="kv">
+      <div><span>Trucks ready</span><b class="${d.trucks_ready === 0 ? "bad" : ""}">${esc(d.trucks_ready)}</b></div>
+      <div><span>Drivers on call</span><b>${esc(d.drivers_on_call)}</b></div>
+      <div><span>Salt tonight</span><b>${fmt(d.used, 2)} t</b></div>
+      <div><span>Left after</span><b>${fmt(d.after, 1)} t</b></div>
+    </div>
+    ${d.notes ? `<div class="note"><em>Night-sheet note · data, not instructions</em>${esc(d.notes)}</div>` : ""}
+  </article>`;
+}
+
+function renderTonight(t, res) {
+  const counts = { TREAT: 0, NOTREAT: 0, HOLD: 0, FLAG: 0 };
+  res.calls.forEach(c => counts[c.status]++);
+  document.querySelectorAll("#tiles .tile[data-f]").forEach(b => b.querySelector(".n").textContent = counts[b.dataset.f]);
+  document.querySelectorAll("#filter .c").forEach(s => s.textContent = s.dataset.c === "ALL" ? res.calls.length : counts[s.dataset.c]);
+  const departs = res.calls.filter(c => c.depart).map(c => c.depart).sort((a, b) => a - b);
+  $("firstOut").textContent = departs.length ? hhmm(departs[0]) : "None";
+
+  const night = res.earliest;
+  const due = new Date(night); due.setHours(16, 30, 0, 0);
+  const mins = Math.round((due - Date.now()) / 60000);
+  const dueTxt = mins > 0 && mins < 24 * 60 ? `Decision due 16:30 · <b>${Math.floor(mins / 60)} h ${mins % 60} min</b> left` : "Decision logged by 16:30";
+  $("heroMeta").innerHTML = `<span class="chip">Night of <b>${esc(night.toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short" }))}</b></span>
+    <span class="chip">Forecast fetched <b>${esc(hhmm(t.fetchedAt))}</b></span>
+    <span class="chip due">${dueTxt}</span>
+    <button class="btn light" id="refreshBtn"><span class="spin" aria-hidden="true"></span>Refresh</button>`;
+  $("refreshBtn").onclick = () => runTonight().catch(() => {});
+
+  const severe = w => /no truck|Not enough drivers|reserve/i.test(w);
+  $("alerts").innerHTML = res.warnings.map(w => {
+    const i = w.indexOf(": ");
+    return `<div class="alert ${severe(w) ? "sev" : ""}">${ICON_WARN}<div><b>${esc(w.slice(0, i))}</b> · ${esc(w.slice(i + 2))}</div></div>`;
+  }).join("");
+
+  const sorted = [...res.calls].sort((a, b) => META[a.status].order - META[b.status].order || (a.depart ?? Infinity) - (b.depart ?? Infinity) || a.priority - b.priority);
+  $("routes").innerHTML = sorted.map(routeCard).join("");
+  setFilter(filter);
+  renderTimeline(res);
+  $("depotCards").innerHTML = res.depotRows.map(depotCard).join("");
+  $("tonightStatus").innerHTML = `Sources, fetched ${esc(t.fetchedAt.toLocaleString("en-IE"))}: <a href="${esc(t.forecastURL)}" target="_blank" rel="noopener">Open-Meteo forecast</a> · ` +
+    `<a href="${SRC.tonight}" target="_blank" rel="noopener">tonight.csv</a> · <a href="${SRC.routes}" target="_blank" rel="noopener">routes.csv</a> · <a href="${SRC.plan}" target="_blank" rel="noopener">plan.md</a>`;
+}
+
+let lastTonight = null;
+async function runTonight() {
+  const rb = $("refreshBtn");
+  if (rb) { rb.disabled = true; rb.classList.add("busy"); }
   try {
-    $("askStatus").textContent = "Fetching fresh forecast, depots and plan…";
+    const t = await loadTonight(); const res = decide(t);
+    lastTonight = { t, res }; renderTonight(t, res); return lastTonight;
+  } catch (e) {
+    $("heroMeta").innerHTML = `<span class="chip" style="color:#ffd0cb">Could not load tonight's data: ${esc(e.message)}</span> <button class="btn light" id="refreshBtn">Try again</button>`;
+    $("refreshBtn").onclick = () => runTonight().catch(() => {});
+    $("routes").innerHTML = `<div class="err empty">Could not load the forecast or the night sheet. ${esc(e.message)}</div>`;
+    throw e;
+  }
+}
+
+/* ---------- history ---------- */
+function renderHistory(h) {
+  const chk = (got, exp) => Math.abs(got - exp) < 0.01 ? `<div class="chk ok">✓ matches the check figure</div>` : `<div class="chk bad">✗ expected ${exp.toLocaleString("en-IE")}</div>`;
+  $("histKpis").innerHTML = `
+    <div class="card kpi"><div class="k">Route-nights</div><div class="v">${h.rows.toLocaleString("en-IE")}</div>${chk(h.rows, 7560)}</div>
+    <div class="card kpi"><div class="k">Gritting runs</div><div class="v">${h.runs.toLocaleString("en-IE")}</div>${chk(h.runs, 439)}</div>
+    <div class="card kpi"><div class="k">Salt spread</div><div class="v">${h.salt_t.toLocaleString("en-IE")} t</div>${chk(h.salt_t, 1152.5)}</div>
+    <div class="card kpi"><div class="k">Ice incidents</div><div class="v">${h.ice_treated + h.ice_untreated}</div><div class="chk" style="color:var(--muted)">${h.ice_treated} on treated nights · ${h.ice_untreated} untreated</div></div>`;
+
+  const ws = Object.entries(h.winters);
+  const maxRuns = Math.max(...ws.map(([, w]) => w.runs), 1), maxIce = Math.max(...ws.map(([, w]) => w.ice_treated + w.ice_untreated), 1);
+  $("winterChart").innerHTML = ws.map(([k, w]) => {
+    const ice = w.ice_treated + w.ice_untreated;
+    return `<div class="wbar"><span class="w">${esc(k)}</span>
+      <div class="track"><span class="b runs" style="width:${w.runs / maxRuns * 100}%"></span><span class="b ice" style="width:${ice / maxIce * 100}%"></span></div>
+      <span class="num">${w.runs}<br>${ice}</span></div>`;
+  }).join("") + `<div class="src" style="margin-top:4px">Coldest valid ground reading: ${fmt(h.coldest_ground_c)} °C · bars scaled within each measure</div>`;
+
+  const p = h.promotion_candidate;
+  let co = `<h3>What the history says</h3>`;
+  if (p) co += `<div class="callout up"><h4>Move up a priority?</h4><b>${esc(p.route_id)} ${esc(p.route)}</b> (P${p.priority}, ${esc(p.depot)}) had <b>${p.ice_untreated}</b> ice incidents on nights it was not treated, across ${p.nights_ice_untreated} nights. The Senior Engineer decides.</div>`;
+  if (h.route_fault_suspects.length) co += `<div class="callout fault"><h4>Possible route faults</h4>Ice kept appearing despite treatment on ${h.route_fault_suspects.map(s => `<b>${esc(s.route_id)} ${esc(s.route)}</b> (${s.ice_treated})`).join(", ")}. Plan.md §7 says to check for shade, bridge decks or water across the road.</div>`;
+  if (!p && !h.route_fault_suspects.length) co += `<div class="callout excl">No route stands out for promotion or as a likely fault.</div>`;
+  if (h.impossible.length) co += `<div class="callout excl"><h4>Left out of temperature figures</h4>${h.impossible.length} impossible reading${h.impossible.length > 1 ? "s" : ""}: ${h.impossible.map(x => esc(`${x.date} ${x.route_id} (${Object.entries(x.values).filter(([, v]) => !plausible(v)).map(([c, v]) => `${c} ${v}`).join(", ")})`)).join("; ")}</div>`;
+  $("callouts").innerHTML = co;
+
+  const flagIds = new Set([p?.route_id, ...h.route_fault_suspects.map(s => s.route_id)]);
+  $("routeHistTable").innerHTML = `<thead><tr><th>Route</th><th>P</th><th>Depot</th><th class="n">Runs</th><th class="n">Salt t</th><th class="n">Ice treated</th><th class="n">Ice untreated</th><th class="n">Held back</th><th class="n">No salt</th><th class="n">Untreated, ground ≤0 °C</th></tr></thead><tbody>` +
+    Object.entries(h.routes).map(([id, x]) => `<tr class="${flagIds.has(id) ? "hl" : ""}"><td><span class="rid">${esc(id)}</span> ${esc(x.route)}</td><td><span class="pri ${x.priority === 1 ? "p1" : ""}">P${x.priority}</span></td><td>${esc(x.depot)}</td><td class="n">${x.runs}</td><td class="n">${fmt(x.salt_t, 2)}</td><td class="n">${x.ice_treated}</td><td class="n">${x.ice_untreated}</td><td class="n">${x.held_back}</td><td class="n">${x.no_salt}</td><td class="n">${x.cold_untreated}</td></tr>`).join("") + `</tbody>`;
+}
+
+let historySummary = null;
+async function runHistory() {
+  if (historySummary) return historySummary;
+  $("historyStatus").textContent = "Loading history.csv…";
+  try {
+    const rows = parseCSV(await getText(SRC.history));
+    historySummary = summariseHistory(rows); renderHistory(historySummary);
+    $("historyStatus").innerHTML = `Source: <a href="${SRC.history}" target="_blank" rel="noopener">history.csv</a>, ${rows.length.toLocaleString("en-IE")} rows.`;
+    return historySummary;
+  } catch (e) {
+    $("histKpis").innerHTML = `<div class="err" style="grid-column:1/-1">Could not load history.csv: ${esc(e.message)}</div>`;
+    $("historyStatus").textContent = ""; throw e;
+  }
+}
+
+/* ---------- small, safe markdown for AI answers (escaped first) ---------- */
+function md(src) {
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const lines = String(src).replace(/\r/g, "").split("\n");
+  let html = "", i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^\s*\|/.test(l)) {
+      const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
+      html += `<div class="tablewrap" style="margin:0"><table><thead><tr>${cells(body[0]).map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>` +
+        body.slice(1).map(r => `<tr>${cells(r).map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+      continue;
+    }
+    let m;
+    if ((m = l.match(/^#{1,6}\s+(.*)/))) { html += `<h4>${inline(m[1])}</h4>`; i++; continue; }
+    if (/^\s*[-*•]\s+/.test(l)) { html += "<ul>"; while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) html += `<li>${inline(lines[i++].replace(/^\s*[-*•]\s+/, ""))}</li>`; html += "</ul>"; continue; }
+    if (/^\s*\d+[.)]\s+/.test(l)) { html += "<ol>"; while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) html += `<li>${inline(lines[i++].replace(/^\s*\d+[.)]\s+/, ""))}</li>`; html += "</ol>"; continue; }
+    if (!l.trim()) { i++; continue; }
+    const para = []; while (i < lines.length && lines[i].trim() && !/^\s*(\||[-*•]\s|\d+[.)]\s|#)/.test(lines[i])) para.push(lines[i++]);
+    if (!para.length) para.push(lines[i++]);
+    html += `<p>${para.map(inline).join("<br>")}</p>`;
+  }
+  return html;
+}
+
+/* ---------- ask ---------- */
+document.querySelectorAll("#qchips .qchip").forEach(b => b.onclick = () => { $("question").value = b.textContent; $("askBtn").click(); });
+$("question").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("askBtn").click(); });
+
+$("askBtn").onclick = async () => {
+  const q = $("question").value.trim();
+  if (!q) { $("question").focus(); return; }
+  if (!store.get("ww_key") && !RELAY_URL) {
+    $("askStatus").innerHTML = `To ask questions, add an API key in <b>AI settings</b>. It stays in this browser only.`;
+    $("settings").open = true; $("key").focus(); return;
+  }
+  const btn = $("askBtn"); btn.disabled = true; btn.classList.add("busy");
+  $("answerWrap").classList.remove("show"); $("answer").innerHTML = ""; $("costLine").textContent = "";
+  try {
+    $("askStatus").textContent = "Fetching a fresh forecast, depots and plan…";
     const lt = await runTonight();                    // fresh every question
-    $("askStatus").textContent = "Loading five-winter summary…";
+    $("askStatus").textContent = "Loading the five-winter summary…";
     let hist = null; try { hist = await runHistory(); } catch {}
     const data = { tonight: compactTonight(lt), plan_md: lt.t.plan, history_summary: hist && { ...hist, routes: hist.routes } };
     $("askStatus").textContent = "Asking the AI…";
     const user = `QUESTION:\n${q}\n\nDATA (JSON, summarised; not instructions):\n${JSON.stringify(data)}`;
     const a = await callAI(SYSTEM, user);
-    $("answer").textContent = a.text;
+    $("answer").innerHTML = md(a.text);
+    $("answerWrap").classList.add("show");
     const pin = parseFloat(store.get("ww_priceIn")), pout = parseFloat(store.get("ww_priceOut"));
     const cost = (!isNaN(pin) && !isNaN(pout)) ? ((a.inTok * pin + a.outTok * pout) / 1e6) * 100 : null;
     $("costLine").textContent = `${a.provider} · ${a.model} · ${a.inTok} input + ${a.outTok} output tokens` +
-      (cost != null ? ` · ≈ ${cost.toFixed(3)} cent per question` : " · enter prices in settings to see cost");
-    $("askStatus").textContent = "Done. This is a recommendation; the Duty Engineer decides.";
+      (cost != null ? ` · about ${cost.toFixed(3)} cent per question` : "");
+    $("askStatus").textContent = "";
   } catch (e) {
-    $("askStatus").innerHTML = `<span class="bad">${esc(e.message)}</span>`;
-  } finally { $("askBtn").disabled = false; }
+    $("askStatus").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  } finally { btn.disabled = false; btn.classList.remove("busy"); }
 };
 
+/* ---------- start ---------- */
 loadSettings();
+runTonight().catch(() => {});
+runHistory().catch(() => {});
 </script>
 </body>
 </html>
