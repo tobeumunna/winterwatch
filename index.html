@@ -890,11 +890,12 @@ async function runTonight() {
 
 /* ---------- history ---------- */
 function renderHistory(h) {
-  const chk = (got, exp) => Math.abs(got - exp) < 0.01 ? `<div class="chk ok">✓ matches the check figure</div>` : `<div class="chk bad">✗ expected ${exp.toLocaleString("en-IE")}</div>`;
+  const chk = (got, exp) => { const dp = (String(exp).split(".")[1] || "").length; return Number(got.toFixed(dp)) === exp; };
+  const _chk = (got, exp) => chk(got, exp) ? `<div class="chk ok">✓ matches the check figure</div>` : `<div class="chk bad">✗ expected ${exp.toLocaleString("en-IE")}</div>`;
   $("histKpis").innerHTML = `
-    <div class="card kpi"><div class="k">Route-nights</div><div class="v">${h.rows.toLocaleString("en-IE")}</div>${chk(h.rows, 7560)}</div>
-    <div class="card kpi"><div class="k">Gritting runs</div><div class="v">${h.runs.toLocaleString("en-IE")}</div>${chk(h.runs, 439)}</div>
-    <div class="card kpi"><div class="k">Salt spread</div><div class="v">${h.salt_t.toLocaleString("en-IE")} t</div>${chk(h.salt_t, 1152.5)}</div>
+    <div class="card kpi"><div class="k">Route-nights</div><div class="v">${h.rows.toLocaleString("en-IE")}</div>${_chk(h.rows, 7560)}</div>
+    <div class="card kpi"><div class="k">Gritting runs</div><div class="v">${h.runs.toLocaleString("en-IE")}</div>${_chk(h.runs, 439)}</div>
+    <div class="card kpi"><div class="k">Salt spread</div><div class="v">${h.salt_t.toLocaleString("en-IE")} t</div>${_chk(h.salt_t, 1152.5)}</div>
     <div class="card kpi"><div class="k">Ice incidents</div><div class="v">${h.ice_treated + h.ice_untreated}</div><div class="chk" style="color:var(--muted)">${h.ice_treated} on treated nights · ${h.ice_untreated} untreated</div></div>`;
 
   const ws = Object.entries(h.winters);
